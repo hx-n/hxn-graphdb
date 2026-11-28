@@ -4,12 +4,12 @@
 
 Knowledge metadata describes what application data means. It selects fields
 from Haxe classes and typedefs. The same model describes lore, dynamic assets,
-quest progress, NPC memories and goals, world state, and relationships.
-NPCs are non-player characters. The application defines the vocabulary.
-The library supplies typed identities, facts, relationships, and spatial bounds.
+quest progress, NPC memories and goals, world state, and relationships. NPCs
+are non-player characters. The application defines the vocabulary. The library
+supplies typed identities, facts, relationships and spatial bounds.
 
-A schema describes selected fields and their types. A snapshot is a copied
-selection of current values.
+A schema describes the selected fields and their types. A snapshot is a copy
+of the current values of the selected fields.
 
 ```haxe
 import hxn.graphdb.KnowledgeRef;
@@ -38,61 +38,63 @@ typedef Npc = {
 }
 ```
 
-`Knowledge.capture(value)` is a macro that reads each selected field once and
-returns an owned KnowledgeSnapshot. Unannotated fields are excluded. Retain
-the declared class or typedef type when you pass data. Dynamic has no semantic
-schema. Capture performs no graph I/O and does not observe later mutations.
-Selected getters execute application code. Select values that the application
-intends to share.
+`Knowledge.capture(value)` is a macro. It reads each selected field once and
+returns an owned `KnowledgeSnapshot`. It excludes the fields without
+annotations. Pass data with its declared class or typedef type, because
+`Dynamic` has no schema. Capture does no graph I/O, and later changes to the
+value do not change the snapshot. A selected getter runs application code.
+Select only the values that the application intends to share.
 
 | Metadata | Meaning |
 |---|---|
-| `@:knowledge("Npc", 1)` | Semantic type and optional positive schema version, default 1. |
-| `@:identity` | Exactly one required String field containing a stable ID. |
-| `@:fact` / `@:fact("name")` | Selected property, optionally renamed. |
-| `@:relation("KNOWS")` | KnowledgeRef<T> or an array of references to an annotated type. |
-| `@:spatial("world", "metre")` | A point or bounding box in the coordinate space named by the required single relation field `world`. Units default to `unit`. |
+| `@:knowledge("Npc", 1)` | The semantic type, and an optional positive schema version. The default version is 1. |
+| `@:identity` | Exactly one required String field that holds a stable ID. |
+| `@:fact` or `@:fact("name")` | A selected property, with an optional new name. |
+| `@:relation("KNOWS")` | A `KnowledgeRef<T>`, or an array of them, to an annotated type. |
+| `@:spatial("world", "metre")` | A point or a bounding box in the coordinate space of the relation field `world`. The default unit is `unit`. |
 
-The spatial schema records the selected relationship and units, so changing
-either requires an explicit schema migration.
+The spatial schema records the selected relation and the unit. A change to
+either needs an explicit schema migration.
 
-Facts support String, Int, Float, Bool, nullable values and homogeneous arrays
-of non-null scalars. Optional fields become nullable facts. Model structured
-knowledge through annotated types and relationships. Dynamic objects, binary
-blobs and recursive property serialization are excluded. Class fields must be
-declared directly; inherited models require an explicit flattened schema.
+Facts can be String, Int, Float or Bool values, nullable values, and arrays of
+one non-null scalar type. An optional field becomes a nullable fact. Model
+structured knowledge with annotated types and relations. Dynamic objects,
+binary data and nested property values are not facts. Declare class fields
+directly on the class. For an inherited model, declare a flat schema.
 
-KnowledgeRef<T> is represented as a String, including in typed JSON assets;
-the macro checks its annotated target type. Identities are nonempty, contain no
-NUL and fit in 256 UTF-8 bytes. Schema/property/relation names are ASCII
-identifiers beginning with a letter, at most 64 characters long.
+A `KnowledgeRef<T>` is a String, also in typed JSON assets. The macro checks
+its target type. An identity is not empty, contains no NUL, and fits in
+256 UTF-8 bytes. Schema, property and relation names are ASCII identifiers that
+start with a letter, with at most 64 characters.
 
-An AABB is a box aligned with coordinate axes. Spatial values accept x/y[/z] points or minX/minY/maxX/maxY[/minZ/maxZ] bounds.
-Missing Z is zero. Numbers must be finite and bounds ordered. Applications
-supply resolved world coordinates and bounds; parent transforms are not
-evaluated. Queries compare matching namespace, world and units.
+An AABB is a box aligned with the coordinate axes. A spatial value is a point
+with x, y and optional z, or a box with minX, minY, maxX, maxY and optional
+minZ and maxZ. A missing z is zero. Numbers must be finite, and each minimum
+must not be larger than its maximum. The application supplies resolved world
+coordinates, because the library does not apply parent transforms. A query
+compares values only in the same namespace, world and unit.
 
 ## Assets and live state
 
-With hxn-assets, use the annotated typedef as an asset's expected payload type.
-`Knowledge.capture(GameAssets.Ruin)` retains its generated address and optional
-source-byte content ID, including after dynamic loading. Capture a dynamic
-asset after its load future completes. Detached local values have no implicit
-asset provenance. Transport URIs, query tokens and headers are excluded.
+With hxn-assets, use the annotated typedef as the payload type of an asset.
+`Knowledge.capture(GameAssets.Ruin)` keeps the generated address of the asset
+and its optional content ID, also after dynamic loading. Capture a dynamic
+asset after its load future completes. A local value that no asset loaded has
+no asset provenance. Capture excludes transport URIs, query tokens and headers.
 
-Semantic IDs remain stable as state changes. Content IDs identify source bytes,
-not mutated decoded objects or knowledge snapshots. Player/campaign/session
-scope belongs in the knowledge namespace. Save-backed progress is eligible
-when explicitly selected; loading a save does not publish it automatically.
-Authored lore, observations and generated claims can carry application-defined
-provenance/status facts and distinct relationships.
+When state changes, semantic IDs stay the same. A content ID identifies source
+bytes, not changed decoded values or snapshots. Put the scope of a player,
+campaign or session in the knowledge namespace. If the application selects
+progress from a save, it is published. Loading a save does not publish it. Authored lore, observations and generated claims can carry
+provenance or status facts that the application defines, and their own
+relations.
 
 ## Publication and queries
 
 A sink accepts a batch of knowledge changes. A namespace scopes data to an
 application or campaign. A source identifies the writer. A revision numbers an
-update from that source. A batch groups snapshots under one revision.
-A tombstone marks an entity as deleted.
+update from that source. A batch groups snapshots under one revision. A
+tombstone marks an entity as deleted.
 
 ```haxe
 final sink = new hxn.graphdb.MemoryKnowledgeSink();
@@ -104,65 +106,76 @@ knowledge.publish(1, [
 ]).then(_ -> trace("Knowledge accepted"));
 ```
 
-The Haxe event thread delivers asynchronous results. Publish on that thread.
-Each changed entity supplies a snapshot. A complete snapshot from
-`Knowledge.capture` replaces the entity's facts and outgoing relationships. A
-partial snapshot from `Knowledge.captureFields(value, ["goal", "position"])`
-reads the identity and the named Haxe fields only, and replaces only those facts
-and relationships; the others keep their stored values. Selecting the spatial
-field or the relationship naming its world selects both. An entity's first
-publication, and its restoration after a tombstone, must be complete; a partial
-snapshot of an unknown or deleted entity is rejected. A partial snapshot keeps
-the stored asset provenance unless it carries its own.
+The Haxe event thread delivers asynchronous results, so publish on that
+thread. Each changed entity supplies a snapshot. A complete snapshot from
+`Knowledge.capture` replaces the facts and outgoing relations of the entity.
 
-Repeated identities in a batch coalesce: a complete snapshot or tombstone
-replaces what precedes it, and a partial snapshot merges into it. A partial
-snapshot after its entity's tombstone in the same batch is rejected. Publish every referenced
-semantic type in the initial batch or an earlier batch. A target ID can resolve
-later. Reference queries omit missing or deleted targets. References stay within
-the publication namespace. Sources own entities independently; replacing another
-source's entity is rejected. After a schema change, migrate the stored data.
-An increase to the version number alone does not migrate a sink.
+`Knowledge.captureFields(value, ["goal", "position"])` makes a partial
+snapshot. It reads the identity and the named Haxe fields only. It replaces
+only those facts and relations, and the others keep their stored values. If
+you select the spatial field, the relation that names its world comes with it,
+and the reverse is also true. The first publication of an entity must be
+complete. A restoration after a tombstone must also be complete. A sink
+rejects a partial snapshot of an unknown or deleted entity. A partial snapshot
+keeps the stored asset provenance, unless it carries its own.
 
-`Knowledge.remove(value)` reads only identity and emits a tombstone. Incoming
-references can remain. Queries must exclude deleted targets. A later accepted
-revision from the owner can restore an entity. An older revision cannot undo deletion.
-MemoryKnowledgeSink offers detached get/all/related/within results. Its inclusive
-AABB query scans nodes and does not imply a spatial index.
+In a batch, snapshots of the same identity combine. A complete snapshot or a
+tombstone replaces the snapshots before it. A partial snapshot merges into the
+snapshot before it. If a partial snapshot comes after the tombstone of its
+entity, the batch is rejected.
 
-One publisher permits one request in flight. Revisions are increasing positive
-Int values per namespace/source. After failure, retry() sends the identical owned
-batch before another revision can publish. Publication starts no timer, network
-connection or thread and does not persist its retry state. Applications/sinks own
-durable outboxes, authentication, reconnect scheduling and authority policy.
-These APIs do not implement CRDT merging or a durable local edit journal.
+Publish each semantic type that a reference points to in the first batch or
+in an earlier batch. A target ID can resolve later. Reference queries omit
+missing or deleted targets. References stay in the namespace of the
+publication. Each source owns its entities, and a sink rejects a snapshot that
+replaces the entity of another source. After a schema change, migrate the
+stored data. A larger version number alone does not migrate a sink.
 
-Snapshots fit in 256 KiB. Batches fit in 1 MiB and accept at most 256 input
-snapshots. Schemas select at most 64 facts and relations in total. Scalar strings
-fit in 64 KiB. Scalar arrays and relation lists have at most 1024 members. Serialization budgets
-are checked while traversing selected values. Application-owned inputs are outside
-these captured-data budgets. Size the application heap for live values plus
-JSON encoding. Emscripten applications can enable HXCPP_LINK_MEMORY_GROWTH
-through their Haxe configuration.
+`Knowledge.remove(value)` reads only the identity and makes a tombstone.
+Incoming references can remain, so queries must exclude deleted targets. A
+later accepted revision from the owner can restore the entity. An older
+revision cannot undo the deletion. `MemoryKnowledgeSink` gives detached
+results from `get`, `all`, `related` and `within`. Its AABB query includes the
+box edges and scans every node.
+
+Each publisher has at most one request in progress. Revisions are increasing
+positive Int values for each namespace and source. After a failure, `retry()`
+sends the same owned batch, and no other revision can publish before it.
+Publication starts no timer, network connection or thread, and it does not
+store its retry state. The application or the sink owns durable outboxes,
+authentication, reconnection, authority policy and merging.
+
+| Limit | Value |
+|---|---|
+| Snapshot | 256 KiB |
+| Batch | 1 MiB and 256 snapshots |
+| Facts and relations in a schema | 64 together |
+| Scalar string | 64 KiB |
+| Members of a scalar array or relation list | 1024 |
+
+Capture checks these limits while it reads the selected values. Values that
+the application owns are outside them. Size the application heap for its live
+values and their JSON encoding. An Emscripten application can enable
+`HXCPP_LINK_MEMORY_GROWTH` in its Haxe configuration.
 
 ## Embedded graph
 
 ### Batches and sinks
 
-KnowledgeSink.apply returns hxn.Future<Unit>. KnowledgeBatch.toJson produces
-UTF-8 JSON: format version 1 when every snapshot is complete, and version 2 when
-the batch carries partial snapshots, each naming its selected facts and
-relationships in `fields`. A version-1 batch is unchanged from earlier releases,
-and a sink that reads only version 1 rejects version 2 rather than misreading
-it. The data() method gives providers detached values; `fields` is absent for a
-complete snapshot. Sinks preserve replacement, partial updates, ownership,
-schema validation, replay and tombstones.
+`KnowledgeSink.apply` returns `hxn.Future<Unit>`. `KnowledgeBatch.toJson`
+writes UTF-8 JSON. If every snapshot is complete, the format is version 1. If
+the batch carries partial snapshots, the format is version 2, and each partial
+snapshot lists its selected facts and relations in `fields`. A version 1 batch is the same as
+in earlier releases. A sink that reads only version 1 rejects version 2. The
+`data()` method gives providers detached values, with no `fields` for a
+complete snapshot. Sinks keep the rules for replacement, partial updates,
+ownership, schema validation, replay and tombstones.
 
 ### Opening and querying a graph
 
-The hxn-graphdb haxelib includes prebuilt KyuGraph binaries and the
-`hxn.graphdb.KnowledgeGraph` class, so a program needs no Rust compiler. Opening a graph returns a future. Pass that graph to Knowledge as
-its sink, then execute Cypher with named parameters:
+`hxn.graphdb.KnowledgeGraph` runs on the KyuGraph binaries in the haxelib.
+`KnowledgeGraph.open()` returns a future of the graph. Give the graph to
+`Knowledge` as its sink, then run Cypher queries with named parameters:
 
 ```haxe
 KnowledgeGraph.open().flatMap(graph -> {
@@ -178,85 +191,102 @@ KnowledgeGraph.open().flatMap(graph -> {
 });
 ```
 
-Publish related schemas/entities first, as described above. Query results own
-their column names, type names and decoded rows. Values include scalars, nested
-lists/objects and Bytes; 64-bit integers outside the Haxe Int range use haxe.Int64.
-Integers wider than signed 64 bits use decimal strings. Parameters accept Haxe
-scalars, haxe.Int64, Bytes, lists and anonymous objects. Bind values as parameters.
+Publish related schemas and entities first, as the section on publication
+describes. Query results own their column names, type names and decoded rows.
+Values can be scalars, nested lists and objects, and Bytes. A 64-bit integer
+outside the Haxe Int range is a `haxe.Int64`. An integer wider than a signed
+64-bit value is a decimal string. Parameters can be Haxe scalars,
+`haxe.Int64`, Bytes, lists and anonymous objects. Bind values as parameters.
 
 ### Persistence
 
-`KnowledgeGraph.open()` creates an in-memory graph on every platform.
-`open(directory)` additionally supports native filesystem persistence. Browser
-code uses memory graphs with `save(storage, path)` and `load(storage, path)` for
-application-scoped IndexedDB persistence. `snapshot()` and `restore(bytes)` use
-the same versioned checkpoint format without filesystem access. Saves are
-explicit, not automatic after publication. Checkpoints are compatible between
-scalar and JIT builds of the same format. Await outstanding work before close;
-close rejects new work and releases the native handle after shutdown.
+`KnowledgeGraph.open()` makes a graph in memory on every platform.
+`open(directory)` stores the graph in a directory on a native target. In a web
+page, keep the graph in memory, and use `save(storage, path)` and
+`load(storage, path)` to store it in IndexedDB for the application.
+`snapshot()` and `restore(bytes)` use the same versioned checkpoint format
+without a file system. The application saves explicitly, because publication
+does not save. A checkpoint loads in the scalar and the JIT build of the same
+format. Wait for pending work before you call `close()`. After `close()`, the
+graph rejects new work. It releases its native handle at shutdown.
 
 ### JIT and scalar engines
 
-`-D hxn_graphdb_jit=on`, `off` or `auto` chooses the installed engine. With
-`auto`, the default, the compiler selects JIT where the package has it and
-scalar otherwise. Desktop and Android packages include both builds. iOS and wasm
-use scalar/vectorized evaluation; an explicit unsupported JIT request fails
-with a target-specific message. These flags control KyuGraph, independently of
-Ash's own execution mode. CPPIA scripts must match their native host's selection.
-The graph's `jit` property reports the actual selected build.
+`-D hxn_graphdb_jit=on`, `off` or `auto` chooses the installed engine. The
+default is `auto`, which takes the JIT engine where the package has it and the
+scalar engine on other targets. Desktop and Android packages include both
+builds. iOS and wasm use scalar and vectorized evaluation. On those targets,
+`on` fails at compile time with a message that names the target. The define
+controls KyuGraph, not the execution mode of Ash. A CPPIA script must select
+the same engine as its native host. The `jit` property of a graph reports the
+build in use.
 
 ### Limits and threads
 
-Emscripten graph programs use an 8 MiB native stack for parsing and evaluation.
-KnowledgeGraph adds the link setting when a program uses it, so other programs
-keep their own stack size. Override it with the Haxe define
-`hxn_graphdb_stack_size=<bytes>`. This is
-independent of heap growth and of the JIT build choice.
+Emscripten programs that use the graph get an 8 MiB native stack for parsing
+and evaluation. `KnowledgeGraph` adds that link setting, so other programs
+keep their own stack size. The Haxe define `hxn_graphdb_stack_size=<bytes>`
+changes it. The stack size does not depend on heap growth or on the engine.
 
-Each graph allows eight pending operations. Inputs are copied before returning
-futures. Native CPU work is serialized on worker tasks; a non-threaded wasm build
-runs CPU work synchronously without starting threads. Keep expensive queries out
-of latency-sensitive paths. Query text is limited to 64 KiB, parameters to
-256 KiB/64 bindings (names and object field names up to 256 characters), results to 1024 rows/64 columns and 1 MiB of encoded values,
-and checkpoints to 64 MiB. Result limits do not bound engine intermediate work.
+Each graph allows eight pending operations. Inputs are copied before the
+future returns. Native CPU work runs in order on worker tasks. A wasm build
+without threads does the CPU work on the calling thread and starts no thread.
+Keep expensive queries away from code that must respond quickly.
+
+| Limit | Value |
+|---|---|
+| Query text | 64 KiB |
+| Parameters | 256 KiB and 64 bindings, with names and object field names up to 256 characters |
+| Results | 1024 rows, 64 columns and 1 MiB of encoded values |
+| Checkpoint | 64 MiB |
+
+The result limits do not limit the intermediate work of the engine.
 
 ### Projection into tables
 
-The internal projection component under adapters/kyugraph accepts batch JSON
-through KnowledgeAdapter::apply_json. It generates typed tables and uses DeltaBatchBuilder
-for graph updates and the stored source revision in one delta. A delta is a
-group of changes applied together. A node upsert names only the columns that
-change, which KyuGraph merges into the stored node: every selected fact for a
-complete snapshot, the selected ones for a partial snapshot. Relationship edges
-are diffed against the stored targets: removed targets are deleted and new ones
-added, so an unchanged edge keeps the revision that created it. The adapter
-reads the owner and links of a batch's entities with one query per semantic
-type. Replaying an accepted batch leaves the graph
-unchanged. The adapter ignores older revisions. It rejects equal revisions that
-contain different data. Ownership and tombstones survive restart. Schema DDL is registered
-separately. A later failure can leave unused tables. The adapter does not
+The projection in `adapters/kyugraph` reads batch JSON through
+`KnowledgeAdapter::apply_json`. It makes typed tables. It uses
+`DeltaBatchBuilder` to write the graph updates and the stored source revision
+in one delta, which is a group of changes that apply together.
+
+A node upsert names only the columns that change, and KyuGraph merges them
+into the stored node. For a complete snapshot, those columns are every
+selected fact. For a partial snapshot, they are the selected ones. The adapter
+compares relation edges with the stored targets. It deletes removed targets
+and adds new ones, so an unchanged edge keeps the revision that made it. The
+adapter reads the owners and links of the entities in a batch with one query
+for each semantic type.
+
+Replaying an accepted batch leaves the graph unchanged. The adapter ignores
+older revisions. It rejects an equal revision with different data. Ownership
+and tombstones stay after a restart. The adapter registers schema DDL
+separately, so a later failure can leave unused tables. It does not
 acknowledge a failed data revision.
 
 ### Table layout
 
-Relationship tables use Source__RELATION__Target, e.g. Npc__KNOWS__Lore. Nodes
-carry _hxn_namespace, _hxn_deleted, source/revision, optional asset provenance and
-spatial _hxn_* columns. Scope queries and exclude tombstones on every semantic
-node. Query values use parameter bindings. The adapter checks and quotes
-identifiers. A fact of a scalar array type is a list column, such as `STRING[]`
-for `Array<String>`, and queries filter on its members with `IN`, as in
-`WHERE 'guard' IN n.roles`. Graphs saved by hxn-assets 0.2.2 keep their array
-facts as JSON text in STRING columns.
+A relation table is named `Source__RELATION__Target`, for example
+`Npc__KNOWS__Lore`. Nodes carry `_hxn_namespace`, `_hxn_deleted`, the source
+and revision, optional asset provenance, and the spatial `_hxn_*` columns. In
+each query, scope every semantic node to its namespace and exclude tombstones.
+Pass query values as parameter bindings. The adapter checks and quotes
+identifiers.
+
+A fact of a scalar array type is a list column, such as `STRING[]` for
+`Array<String>`. Queries filter on its members with `IN`, as in
+`WHERE 'guard' IN n.roles`. Graphs that hxn-assets 0.2.2 saved keep their
+array facts as JSON text in STRING columns.
 
 ### Namespaces and shared graphs
 
-The facade serializes operations per database. Namespaces organize data; they do
-not authorize access. The embedded graph belongs to one process. For a graph
-that several clients share, the application provides a KnowledgeSink that sends
-batches to its own authorized endpoint.
+`KnowledgeGraph` runs the operations on one database in order. Namespaces
+organize data, but they do not authorize access. The embedded graph belongs to
+one process. For a graph that several clients share, the application supplies
+a `KnowledgeSink` that sends batches to its own authorized endpoint.
 
 ### Example
 
-See the [runnable model/scenario](../examples/knowledge/README.md) and
-[KyuGraph query](../adapters/kyugraph/examples/replay.rs) combining lore, progress,
-NPC behavior, relationships and bounds, followed by updates, deletion and replay.
+The [model and scenario](../examples/knowledge/README.md) and the
+[KyuGraph query](../adapters/kyugraph/examples/replay.rs) combine lore,
+progress, NPC behavior, relations and bounds. Then they update, delete and
+replay them.

@@ -1,4 +1,6 @@
 -lib hxn-graphdb
+-lib hxn-assets
 -cp examples/knowledge
+-D hxn_assets_dir=examples/knowledge/assets
 -main EmbeddedGraphExample
 -hl target/embedded-graph.hl

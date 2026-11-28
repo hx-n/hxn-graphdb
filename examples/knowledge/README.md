@@ -1,39 +1,44 @@
 # Semantic game knowledge
 
-Models.hx annotates lore, worlds, NPC behavior context and quest progress.
-GameAssets.hx embeds typed lore from JSON. KnowledgeExample.run() returns a
-future and queries nearby NPCs who know lore relevant to the player's active quest.
+`Models.hx` annotates lore, worlds, the behavior context of NPCs, and quest
+progress. `GameAssets.hx` embeds typed lore from JSON with hxn-assets.
+`KnowledgeExample.run()` returns a future. It finds the nearby NPCs who know
+lore about the active quest of the player.
 
 | Revision | Change | Eligible NPC IDs |
 |---|---|---|
 | 1 | Lore, worlds, NPCs and active progress | sage |
-| 2 | Sage moves away, loses the lore relation; progress completes | none |
-| 3 | Sage returns; knowledge and active progress are restored | sage |
-| 4 | Only quest progress completes | none |
-| 5 | Quest becomes active again | sage |
-| 6 | A partial update publishes only Sage's goal; the local move is not published | sage |
-| 7 | A partial update publishes Sage's position, which moves out of range | none |
-| 8 | Lore is tombstoned | none |
+| 2 | Sage moves away and loses the lore relation. The quest completes. | none |
+| 3 | Sage returns. Its knowledge and the active progress come back. | sage |
+| 4 | Only the quest progress completes | none |
+| 5 | The quest becomes active again | sage |
+| 6 | A partial update publishes only the goal of Sage. Its local move stays unpublished. | sage |
+| 7 | A partial update publishes the position of Sage, which is out of range | none |
+| 8 | The lore gets a tombstone | none |
 
-NPCs in another world, distant NPCs and nearby uninformed NPCs are excluded.
-The unannotated privatePrompt field is never captured. Replaying revision 1
-after revision 8 does not restore deleted lore. The embedded KyuGraph example
-applies the same batches and executes a parameterized relationship/AABB query,
-including duplicate/stale delivery, exact 64-bit parameters and a checkpoint
-saved and reloaded through hxn-file.
+The query excludes NPCs in another world, NPCs that are far away, and nearby
+NPCs that do not know the lore. Capture never reads the `privatePrompt` field,
+which has no annotation. If revision 1 replays after revision 8, the deleted
+lore stays deleted.
 
-With hxn-graphdb and hxn-assets installed, compile from the repository root
-with `haxe examples/knowledge/example.hxml`, then run
-`ash target/knowledge-example.hl`. In an existing application, add this example
-directory as a class path and call KnowledgeExample.run from its normal Haxe
-entry point. This example uses MemoryKnowledgeSink. To run the embedded engine, compile
-`haxe examples/knowledge/graph.hxml`, which needs only hxn-graphdb, then run
-`ash target/embedded-graph.hl`. Add `-D hxn_graphdb_jit=on` or `off` to choose
-the engine.
+`EmbeddedGraphExample` applies the same batches to KyuGraph and runs a query
+on relations and boxes with parameters. It also delivers batches twice and out
+of order, binds exact 64-bit parameters, and saves and loads a checkpoint with
+hxn-file.
 
-Repository verification uses `python3 tests/knowledge/run.py --adapter`.
-The installed-package runner also checks both engines and checkpoint
-interchange with Rust disabled. These runners are repository tests, not
-commands of the installed package.
+To run the examples, install hxn-graphdb and hxn-assets. From the repository
+root, compile the example with `haxe examples/knowledge/example.hxml`. Then
+run `ash target/knowledge-example.hl`. This example uses
+`MemoryKnowledgeSink`. For the embedded engine, compile
+`haxe examples/knowledge/graph.hxml`, and run `ash target/embedded-graph.hl`.
+To choose the engine, add `-D hxn_graphdb_jit=on` or `off`.
 
-See [knowledge metadata](../../docs/knowledge.md) for the contract and limits.
+To use the example in an application, add this directory as a class path. Then
+call `KnowledgeExample.run` from the Haxe entry point of the application.
+
+`python3 tests/knowledge/run.py --adapter` runs the example in the repository
+tests. `tests/release/run.py` runs it against the installed package with both
+engines, and loads each checkpoint in the other engine.
+
+The [knowledge guide](../../docs/knowledge.md) describes the metadata,
+publication and limits.
