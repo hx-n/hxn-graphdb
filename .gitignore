@@ -1,0 +1,6 @@
+/target
+/packages/hxn-graphdb/native
+/node_modules
+__pycache__/
+*.pyc
+/tests/.tools/

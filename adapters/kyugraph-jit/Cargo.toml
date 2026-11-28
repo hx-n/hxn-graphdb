@@ -1,0 +1,31 @@
+[package]
+name = "hxn-graphdb-jit-build"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "An embedded graph database for Haxe, on KyuGraph, with JIT-compiled queries"
+keywords = ["hxcpp", "hashlink", "native", "cross", "wasm"]
+publish = false
+
+[lib]
+name = "hxn_graphdb_jit_build"
+path = "../../packages/hxn-graphdb/native-src/lib.rs"
+
+[package.metadata.hxn]
+library = "graphdb_jit"
+haxelib = "hxn-graphdb"
+contributors = ["darmie"]
+releasenote = "The JIT query engine of hxn-graphdb."
+haxe = "../../tests/knowledge-native"
+haxe-flags = ["-lib", "hxn:0.3.13", "-cp", "../../examples/knowledge", "-lib", "hxn-file", "-lib", "hxn-assets", "-D", "hxn_assets_dir=../../examples/knowledge/assets", "-cp", "../../packages/hxn-graphdb/src"]
+
+[dependencies]
+hxn.workspace = true
+hxn-future.workspace = true
+serde_json.workspace = true
+hxn-graphdb-kyugraph = { path = "../kyugraph", default-features = false }
+
+[features]
+default = ["jit"]
+jit = ["hxn-graphdb-kyugraph/jit"]

@@ -1,0 +1,4 @@
+-lib hxn-graphdb
+-cp examples/knowledge
+-main EmbeddedGraphExample
+-hl target/embedded-graph.hl
