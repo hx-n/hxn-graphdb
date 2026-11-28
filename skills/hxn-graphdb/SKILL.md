@@ -1,6 +1,6 @@
 ---
 name: hxn-graphdb
-description: Use or change hxn-graphdb, the embedded graph database for Haxe on KyuGraph. Covers knowledge metadata, snapshots, publication, Cypher queries, checkpoints and the query engines.
+description: Use or change hxn-graphdb, the embedded graph database for Haxe on KyuGraph. Covers knowledge metadata, snapshots, @:tracked values and the tracker, publication, Cypher queries, checkpoints and the query engines.
 ---
 
 Annotate a class or typedef with `@:knowledge("Type", 1)` and one `@:identity`

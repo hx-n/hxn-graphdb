@@ -7,7 +7,7 @@
   "contributors": [
     "darmie"
   ],
-  "releasenote": "The knowledge graph of hxn-assets 0.2, as its own library: typed knowledge capture, Cypher queries over KyuGraph, and checkpoints saved with hxn-file. Scalar and JIT query engines.",
+  "releasenote": "The knowledge graph of hxn-assets 0.2, as its own library: typed knowledge capture, tracking of @:tracked values, Cypher queries over KyuGraph, and checkpoints saved with hxn-file. Scalar and JIT query engines.",
   "classPath": "src",
   "dependencies": {
     "hxn": "0.3.13",
