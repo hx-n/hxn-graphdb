@@ -6,8 +6,7 @@ haxelib install hxn-graphdb 0.1.0
 
 hxn-graphdb is an embedded graph database for Haxe, built on KyuGraph. It runs
 on HashLink, Ash and hxcpp, on desktop, Android and iOS, and compiled to wasm
-with hxcpp or Ash. The haxelib holds prebuilt bindings, so a program needs no
-Rust.
+with hxcpp or Ash.
 
 Annotate the classes and typedefs whose data the graph holds:
 

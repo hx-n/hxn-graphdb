@@ -29,8 +29,7 @@ directory as a class path and call KnowledgeExample.run from its normal Haxe
 entry point. This example uses MemoryKnowledgeSink. To run the embedded engine, compile
 `haxe examples/knowledge/graph.hxml`, which needs only hxn-graphdb, then run
 `ash target/embedded-graph.hl`. Add `-D hxn_graphdb_jit=on` or `off` to choose
-the engine. The installed haxelib holds both builds where the target supports
-JIT, so a program needs no Rust toolchain.
+the engine.
 
 Repository verification uses `python3 tests/knowledge/run.py --adapter`.
 The installed-package runner also checks both engines and checkpoint
