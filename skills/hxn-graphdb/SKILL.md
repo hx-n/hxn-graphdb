@@ -19,14 +19,21 @@ can go out. The publisher keeps no durable outbox and does no CRDT merging.
 Namespaces organize data but do not authorize access.
 
 `new KnowledgeTracker(namespace, source, sink, interval)` publishes changes
-without manual capture. `tracker.track(value)` registers an annotated value,
-and `tracker.untrack(value)` deletes it at the next flush. `flush()` compares
+without manual capture. Mark what it publishes with `@:tracked`. On a
+`@:knowledge` class, each instance registers at its first write, in its
+constructor, and the generated setters of its annotated fields mark writes. On
+a static field, including an asset field, the value is read at each flush. On
+a static `Array` or `Map`, each member is tracked, and a removed member gets a
+tombstone. `Knowledge.forget(instance)` deletes a tracked instance. A tracker
+created with `annotated` set to false skips `@:tracked` values.
+`tracker.track(value)` adds a value by hand, and `tracker.untrack(value)`
+deletes it at the next flush. `flush()` compares
 each tracked value with what the sink accepted. It publishes new entities
 complete, changed ones as partial snapshots, and removed ones as tombstones.
 Revisions are automatic, and a sink that implements `KnowledgeRevisions`
 lets them continue after a restart. A failed batch goes out again at the next
-flush. With an interval in seconds, a `haxe.Timer` flushes the tracker, and keeps
-the event loop running until `close()`. A frame loop with `hxn.Loop.manual`
+flush. With an interval in seconds, a timer flushes the tracker, and keeps the
+program running until `close()`. A frame loop with `hxn.Loop.manual`
 calls `flush()` itself. The identity of a tracked value must not change.
 
 `KnowledgeGraph.open()` returns a future of a graph in memory, and

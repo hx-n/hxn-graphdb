@@ -20,7 +20,7 @@ def main():
     parser.add_argument("--adapter", action="store_true", help="run projection replay against the pinned embedded KyuGraph engine")
     parser.add_argument("--kyugraph", type=Path, help="run the adapter against this local KyuGraph checkout")
     args = parser.parse_args()
-    common = ["haxe", "-cp", args.hxn / "haxe", "-cp", ROOT / "packages/hxn-graphdb/src"]
+    common = ["haxe", "-cp", args.hxn / "haxe", "-cp", ROOT / "packages/hxn-graphdb/src", "--macro", "hxn.graphdb.macros.Tracking.register()"]
     # The example captures assets that hxn-assets loads. These checks run in the
     # interpreter, so they take its classes without hxn-file's native binding.
     library = Path(subprocess.check_output(["haxelib", "libpath", "hxn-assets"], text=True, timeout=60).strip())
@@ -131,9 +131,10 @@ class Main { static function main() {
         assert "PASS:" in output, output
         print(output.strip(), flush=True)
 
-        output = run([*common, "-cp", ROOT/"tests/knowledge", "-cp", ROOT/"examples/knowledge", "-main", "TrackerCheck", "--interp"])
-        assert "PASS:" in output, output
-        print(output.strip(), flush=True)
+        for check in ("TrackerCheck", "AnnotatedCheck"):
+            output = run([*common, "-cp", ROOT/"tests/knowledge", "-cp", ROOT/"examples/knowledge", "-main", check, "--interp"])
+            assert "PASS:" in output, output
+            print(output.strip(), flush=True)
 
         example = [*common,*assets,"-cp",ROOT/"examples/knowledge","-D","hxn_assets_dir="+str(ROOT/"examples/knowledge/assets")]
         first = work/"eval.json"

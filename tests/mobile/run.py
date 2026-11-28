@@ -83,7 +83,7 @@ def main():
     nonce = uuid.uuid4().hex
     (work / "test-run.txt").write_text(nonce)
     out = work / "out"; out.mkdir(exist_ok=True)
-    flags = ["haxe", "-cp", args.hxn / "haxe", "-cp", package, package / "extraParams.hxml", "-cp", ROOT / "packages/hxn-graphdb/src", "-cp", args.assets / "packages/hxn-assets/src", "-lib", "format:3.8.0", "-D", "hxn_assets_dir=" + str(ROOT / "examples/knowledge/assets"), "-cp", ROOT / "examples/knowledge", "-cp", MOBILE, "-D", "hxn_triple=" + target, "-D", "hxn_file_mobile", "-resource", str(work / "test-run.txt") + "@mobile-nonce", "-main", "MobileCheck"]
+    flags = ["haxe", "-cp", args.hxn / "haxe", "-cp", package, package / "extraParams.hxml", "-cp", ROOT / "packages/hxn-graphdb/src", "--macro", "hxn.graphdb.macros.Tracking.register()", "-cp", args.assets / "packages/hxn-assets/src", "-lib", "format:3.8.0", "-D", "hxn_assets_dir=" + str(ROOT / "examples/knowledge/assets"), "-cp", ROOT / "examples/knowledge", "-cp", MOBILE, "-D", "hxn_triple=" + target, "-D", "hxn_file_mobile", "-resource", str(work / "test-run.txt") + "@mobile-nonce", "-main", "MobileCheck"]
     flags += ["-cp", graph_package, graph_package / "extraParams.hxml", "-cp", ROOT / "tests/knowledge-native", "-D", "hxn_graphdb_jit=" + ("on" if args.jit else "off")]
     if not ios: flags += ["-D", "hxn_mobile_android"]
     if args.runtime == "hl":

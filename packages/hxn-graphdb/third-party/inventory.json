@@ -10,11 +10,11 @@
     },
     {
       "path": "adapters/kyugraph-jit/Cargo.toml",
-      "sha256": "3eb1b99093fe2d2550bf77891f91fa3d535fb239197c4dbd092bf04420658ba5"
+      "sha256": "3ecd0e830b0846880df2f024fb6d88af620f2489d485340bc19959bf8770fa09"
     },
     {
       "path": "packages/hxn-graphdb/Cargo.toml",
-      "sha256": "35bff622dc9fb80107e1fde2ca6bac63c99a83eace5590f82891f7bef27eed30"
+      "sha256": "8e23095c4d42b0d5467eb1558139b606f236d5b3f7bdbe2bae187f80c16b2a8e"
     }
   ],
   "packages": [

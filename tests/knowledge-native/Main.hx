@@ -30,11 +30,26 @@ class Main {
 			final south:Models.World = {id: "south", name: "South"};
 			final timed = new KnowledgeTracker(TrackedGraphExample.namespace, "timer", graph, 0.05);
 			timed.track(south);
-			return delay(500).map(_ -> timed);
-		}).flatMap(timed -> {
-			timed.close();
-			if (timed.revision != 1)
-				throw "the tracker with an interval did not flush";
+			return delay(500).map(_ -> {
+				timed.close();
+				if (timed.revision != 1)
+					throw "the tracker with an interval did not flush";
+				return Unit.Nothing;
+			});
+		}).flatMap(_ -> {
+			// A @:tracked instance reaches a tracker that it was never given.
+			final guard = new Guard("gate", "Watch the gate");
+			final annotated = new KnowledgeTracker("campaign/annotated", "game", graph);
+			return annotated.flush().flatMap(_ -> {
+				guard.goal = "Open the gate";
+				return annotated.flush();
+			}).flatMap(_ -> {
+				annotated.close();
+				return graph.query("MATCH (g:Guard) WHERE g._hxn_namespace = 'campaign/annotated' RETURN g.goal");
+			});
+		}).flatMap(result -> {
+			if (result.rows.length != 1 || result.rows[0][0] != "Open the gate")
+				throw "the @:tracked instance did not publish its write";
 			Sys.println("PASS: tracked knowledge in the embedded graph");
 			return graph.close();
 		});
@@ -42,7 +57,11 @@ class Main {
 
 	static function delay(milliseconds:Int):Future<Unit> {
 		final done = new Future<Unit>();
-		haxe.Timer.delay(() -> @:privateAccess done.settle(Unit.Nothing, null), milliseconds);
+		var stop:() -> Void = null;
+		stop = hxn.graphdb.Repeat.start(milliseconds, () -> {
+			stop();
+			@:privateAccess done.settle(Unit.Nothing, null);
+		});
 		return done;
 	}
 
@@ -66,5 +85,16 @@ class Main {
 				files.close();
 				return Unit.Nothing;
 			});
+	}
+}
+
+@:knowledge("Guard") @:tracked
+class Guard {
+	@:identity public final id:String;
+	@:fact public var goal:String;
+
+	public function new(id:String, goal:String) {
+		this.id = id;
+		this.goal = goal;
 	}
 }

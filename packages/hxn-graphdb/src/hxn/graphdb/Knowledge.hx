@@ -54,6 +54,13 @@ class Knowledge {
 		return hxn.graphdb.macros.KnowledgeMacros.capture(value, true);
 	}
 
+	/**
+		Removes a `@:tracked` instance from the trackers. Their next flush publishes its
+		tombstone. A deleted instance needs this, because Haxe has no destructors.
+	**/
+	public static function forget(value:{}):Void
+		KnowledgeRegistry.forget(value);
+
 	/** Publishes a snapshot per changed entity, complete or partial, coalescing repeated identities. */
 	public function publish(revision:Int, snapshots:Array<KnowledgeSnapshot>):Future<Unit> {
 		if (busy)

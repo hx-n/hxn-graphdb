@@ -227,6 +227,11 @@ class KnowledgeMacros {
 		var current = type;
 		while (true)
 			switch (current) {
+				// A nullable value is checked at runtime, so its type is the inner one.
+				case TAbstract(reference, [inner]) if (reference.get().name == "Null" && reference.get().pack.length == 0):
+					current = inner;
+				case TType(reference, [inner]) if (reference.get().name == "Null" && reference.get().pack.length == 0):
+					current = inner;
 				case TType(reference, parameters):
 					final definition = reference.get();
 					if (metadata.length == 0 && definition.meta.has(":knowledge"))

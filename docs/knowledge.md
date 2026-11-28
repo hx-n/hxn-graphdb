@@ -160,51 +160,91 @@ values and their JSON encoding. An Emscripten application can enable
 
 ## Tracking changes
 
-`KnowledgeTracker` publishes the changes of tracked values, so the application
-does not capture, number or batch them itself:
+A `KnowledgeTracker` publishes the changes of tracked values, so the
+application does not capture, number or batch them itself. Mark what the
+graph holds with `@:tracked`:
 
 ```haxe
-final tracker = new hxn.graphdb.KnowledgeTracker("campaign/one", "game", graph, 0.5);
-tracker.track(GameAssets.Ruin);
-tracker.track(world);
-tracker.track(npc);
+@:knowledge("Npc") @:tracked
+class Npc {
+    @:identity public final id:String;
+    @:fact public var goal:String;
+    @:spatial("world", "metre") public var position:{x:Float, y:Float, z:Float};
+    @:relation("IN_WORLD") public var world:KnowledgeRef<World>;
+    // ...
+}
+
+class Game {
+    @:tracked public static final worlds:Array<World> = [];
+    @:tracked public static var quest:Null<QuestProgress>;
+}
+
+class GameAssets {
+    @:asset("knowledge/ruin.json") @:tracked public static var Ruin:Lore;
+}
+
+final tracker = new KnowledgeTracker("campaign/one", "game", graph, 0.5);
 npc.goal = "Study the seal"; // the next flush publishes this change
-tracker.untrack(npc); // the next flush publishes a tombstone
+Knowledge.forget(npc);       // the next flush publishes a tombstone
 ```
 
-`tracker.track(value)` is a macro, as `Knowledge.capture` is. Each
-`flush()` captures every tracked value and compares it with what the sink last
-accepted for that entity. A new entity goes out as a complete snapshot. A
-changed entity goes out as a partial snapshot of the facts and relations that
-differ. A changed position goes out with the relation that names its world.
-If the asset provenance or the schema changes, the snapshot is complete. An
-untracked entity goes out as a tombstone, once. If nothing changed, a flush
-publishes nothing.
+`@:tracked` works in three places:
 
-The comparison works for classes and typedefs, and needs no setters. Each
-flush reads every selected field of every tracked value, so its cost grows
-with the number of tracked values. A field access, such as `GameAssets.Ruin`,
-is read again at each flush, so a reloaded asset and its provenance are seen.
-The identity of a tracked value must not change. To change it, untrack the
-value and track it again.
+- On a `@:knowledge` class, each instance registers at its first write, at
+  the end of its constructor. Each annotated field without `final` gets a
+  setter, and each write through it marks the instance as written.
+- On a static field, the field registers as its class initializes. A field
+  without a value, such as an asset that is not loaded, is skipped until it has
+  one. An asset field keeps its address and content ID.
+- On a static `Array` or `Map` of `@:knowledge` values, each member is
+  tracked. A member that leaves the collection gets a tombstone. A collection
+  can hold typedef values, which cannot register themselves.
+
+Each tracker publishes every `@:tracked` value, also the values that
+registered before the tracker existed. A tracker created with `annotated` set
+to false publishes only the values that it is given. Haxe has no destructors,
+so `Knowledge.forget(value)` removes a deleted instance. A forgotten instance
+does not register again after later writes. Call `close()` on a tracker that
+you no longer use, so that the registry can drop what it no longer needs.
+
+`tracker.track(value)` adds a value by hand, and `tracker.untrack(value)`
+removes it. Both are macros, as `Knowledge.capture` is.
+
+Each `flush()` captures the values that a change can reach, and compares them
+with what the sink last accepted for each entity:
+
+- An instance of a `@:tracked` class is captured after a write. If its
+  annotated fields hold arrays or structures, which can change in place, as in
+  `npc.position.x = 30`, it is captured at each flush.
+- Tracked static fields and collections, and values added with `track`, are
+  captured at each flush.
+
+A new entity goes out as a complete snapshot. A changed entity goes out as a
+partial snapshot of the facts and relations that differ. A changed position
+goes out with the relation that names its world. If the asset provenance or
+the schema changes, the snapshot is complete. A removed entity goes out as a
+tombstone, once. If an instance changes its identity, the old entity gets a
+tombstone and the new one goes out complete. If nothing changed, a flush
+publishes nothing. Capture reads selected getters, so the cost of a flush
+grows with the number of values that it captures.
 
 The tracker numbers its batches. `KnowledgeGraph` and `MemoryKnowledgeSink`
 implement `KnowledgeRevisions`. With such a sink, the first flush continues
-from the last revision that the sink accepted from the source. So the numbering continues after a restart. With another sink, the
-numbering starts at the `revision` argument of the constructor, 0 by default.
-Each batch stays within the limits of 256 snapshots and 1 MiB. If there are
-more changes, the flush sends several batches, each with the next revision.
+from the last revision that the sink accepted from the source. So the
+numbering continues after a restart. With another sink, the numbering starts
+at the `revision` argument of the constructor, 0 by default. Each batch stays
+within the limits of 256 snapshots and 1 MiB. If there are more changes, the
+flush sends several batches, each with the next revision.
 
 If the sink rejects a batch, the flush rejects. The next flush sends the same
 batch again, with the same revision, before any newer change. Flushes that
 start while another runs wait for it.
 
-With an interval in seconds, a `haxe.Timer` flushes the tracker by itself.
-The timer keeps the Haxe event loop running until `close()`. An automatic
+With an interval in seconds, a timer flushes the tracker by itself. The timer
+keeps the program running until `close()`. An automatic
 flush that fails writes a warning to `hxn.Log` with the target `hxn.graphdb`,
 and the next one sends the batch again. A frame loop that sets
-`hxn.Loop.manual` calls `flush()` itself. `close()` stops the automatic
-flushes.
+`hxn.Loop.manual` calls `flush()` itself.
 
 ## Embedded graph
 

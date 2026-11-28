@@ -31,11 +31,23 @@ increasing revisions. `MemoryKnowledgeSink` keeps them in Haxe, and
 
 ## Tracking
 
+`hxn.graphdb.macros.Tracking` is a build macro that `extraParams.hxml` adds to
+every class, and it changes only classes and fields with `@:tracked`. On a
+`@:knowledge` class, each annotated field without `final` becomes a property.
+Its setter calls `KnowledgeRegistry.written`, and so does the end of the
+constructor. On static fields, it adds their
+registration to the class's `__init__`. The registry keeps each instance with
+the count of its last write, and each static field or collection as a function
+that captures its members.
+
 `KnowledgeTracker` sits on a `Knowledge` publisher. `track` is a macro that
 stores two closures for a value: one captures it complete, and one makes its
 tombstone. For each entity, the tracker keeps the data that the sink last
-accepted. A flush captures each tracked value, compares the facts, links and
-bounds with that data, and builds a partial snapshot of what differs. Only an
+accepted. A flush captures the registered instances that were written since its last
+capture, or that hold arrays or structures. It also captures every static
+field and collection, and every value given to `track`. It compares the facts,
+links and bounds with the kept data, and builds a partial snapshot of what
+differs. Only an
 accepted batch replaces the kept data, so a failed batch is sent again
 unchanged. Flushes run one after the other. The revision comes from the sink
 through `KnowledgeRevisions` at the first flush, and then increases by one for

@@ -1,1 +1,2 @@
 --macro hxn.graphdb.NativeBuild.register()
+--macro hxn.graphdb.macros.Tracking.register()
