@@ -131,6 +131,10 @@ class Main { static function main() {
         assert "PASS:" in output, output
         print(output.strip(), flush=True)
 
+        output = run([*common, "-cp", ROOT/"tests/knowledge", "-cp", ROOT/"examples/knowledge", "-main", "TrackerCheck", "--interp"])
+        assert "PASS:" in output, output
+        print(output.strip(), flush=True)
+
         example = [*common,*assets,"-cp",ROOT/"examples/knowledge","-D","hxn_assets_dir="+str(ROOT/"examples/knowledge/assets")]
         first = work/"eval.json"
         print(run([*example,"-D","hxn_knowledge_export","--run","KnowledgeExample",first]).strip(),flush=True)

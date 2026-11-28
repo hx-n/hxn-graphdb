@@ -39,27 +39,40 @@ typedef Npc = {
 }
 ```
 
-`Knowledge.capture(npc)` copies the annotated fields into a snapshot. A
-`Knowledge` publisher sends snapshots to a sink in batches with increasing
-revisions. `KnowledgeGraph` is a sink that stores them in KyuGraph and runs
-Cypher queries with named parameters:
+`KnowledgeGraph` stores knowledge in KyuGraph and runs Cypher queries with
+named parameters. A `KnowledgeTracker` keeps the graph up to date with the
+values that it tracks:
 
 ```haxe
-import hxn.graphdb.Knowledge;
 import hxn.graphdb.KnowledgeGraph;
+import hxn.graphdb.KnowledgeTracker;
 
 KnowledgeGraph.open().flatMap(graph -> {
-    final knowledge = new Knowledge("campaign/one", "game", graph);
-    return knowledge.publish(1, [Knowledge.capture(lore), Knowledge.capture(world), Knowledge.capture(npc)])
+    final tracker = new KnowledgeTracker("campaign/one", "game", graph, 0.5);
+    tracker.track(lore);
+    tracker.track(world);
+    tracker.track(npc);
+    return tracker.flush()
         .flatMap(_ -> graph.query(
             "MATCH (n:Npc) WHERE n._hxn_namespace = $scope AND n._hxn_deleted = false RETURN n.id",
             {scope: "campaign/one"}))
-        .flatMap(result -> {
+        .map(result -> {
             trace(result.rows);
-            return graph.close();
+            npc.goal = "Study the seal"; // the next flush publishes only this change
+            return hxn.Unit.Nothing;
         });
 });
 ```
+
+Each flush compares the tracked values with what the graph accepted, and
+publishes only the changes. With an interval, such as 0.5 seconds here, the
+tracker flushes by itself. A frame loop can call `flush()` instead.
+`tracker.untrack(npc)` deletes the entity at the next flush. The tracker
+numbers its batches, and continues the numbering after a restart.
+
+For full control, `Knowledge.capture(npc)` copies the annotated fields into a
+snapshot, and a `Knowledge` publisher sends snapshots in batches with
+revisions that you choose.
 
 A graph lives in memory, or in a directory on a native target.
 `graph.save(storage, path)` and `KnowledgeGraph.load(storage, path)` write and

@@ -18,6 +18,17 @@ source. After a failure, `retry()` sends the same batch before another revision
 can go out. The publisher keeps no durable outbox and does no CRDT merging.
 Namespaces organize data but do not authorize access.
 
+`new KnowledgeTracker(namespace, source, sink, interval)` publishes changes
+without manual capture. `tracker.track(value)` registers an annotated value,
+and `tracker.untrack(value)` deletes it at the next flush. `flush()` compares
+each tracked value with what the sink accepted. It publishes new entities
+complete, changed ones as partial snapshots, and removed ones as tombstones.
+Revisions are automatic, and a sink that implements `KnowledgeRevisions`
+lets them continue after a restart. A failed batch goes out again at the next
+flush. With an interval in seconds, a `haxe.Timer` flushes the tracker, and keeps
+the event loop running until `close()`. A frame loop with `hxn.Loop.manual`
+calls `flush()` itself. The identity of a tracked value must not change.
+
 `KnowledgeGraph.open()` returns a future of a graph in memory, and
 `open(directory)` stores it in a native directory. The graph is a
 `KnowledgeSink`. `query(cypher, parameters)` returns owned typed rows. Bind

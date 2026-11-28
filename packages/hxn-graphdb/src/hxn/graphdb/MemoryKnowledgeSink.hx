@@ -7,12 +7,17 @@ import hxn.Unit;
 import hxn.graphdb.KnowledgeSnapshot.KnowledgeData;
 
 /** Portable reference sink and relationship/AABB queries; no spatial index is implied. */
-class MemoryKnowledgeSink implements KnowledgeSink {
+class MemoryKnowledgeSink implements KnowledgeSink implements KnowledgeRevisions {
 	var nodes = new Map<String, String>();
 	final schemas = new Map<String, String>();
 	final revisions = new Map<String, {revision:Int, json:String}>();
 
 	public function new() {}
+
+	public function revision(namespace:String, source:String):Future<Int> {
+		final previous = revisions.get(Json.stringify([namespace, source]));
+		return Future.resolved(previous == null ? 0 : previous.revision);
+	}
 
 	public function apply(batch:KnowledgeBatch):Future<Unit> {
 		try {

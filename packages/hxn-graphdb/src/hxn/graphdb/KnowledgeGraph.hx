@@ -12,7 +12,7 @@ import hxn.graphdb.native.GraphBackend;
 
 /** Embedded KyuGraph access and a sink for annotated knowledge publication. */
 @:buildXml('<target id="haxe" if="emscripten"><flag value="-sSTACK_SIZE=8388608" unless="hxn_graphdb_stack_size"/><flag value="-sSTACK_SIZE=${hxn_graphdb_stack_size}" if="hxn_graphdb_stack_size"/></target>')
-class KnowledgeGraph implements KnowledgeSink {
+class KnowledgeGraph implements KnowledgeSink implements KnowledgeRevisions {
 	var backend:Null<GraphBackend>;
 	var closing:Null<Future<Unit>>;
 
@@ -61,6 +61,17 @@ class KnowledgeGraph implements KnowledgeSink {
 		if (backend == null)
 			return Future.rejected(new Exception("knowledge graph is closed"));
 		return backend.applyJson(batch.toJson());
+	}
+
+	/** The last revision that the graph accepted from `source` in `namespace`, kept across restarts. */
+	public function revision(namespace:String, source:String):Future<Int> {
+		// The projection keys each source by the JSON array of its namespace and name.
+		return query("MATCH (s:`_HxnKnowledgeSource`) WHERE s.key = $key RETURN s.revision", {key: haxe.Json.stringify([namespace, source])}).map(result -> {
+			if (result.rows.length == 0)
+				return 0;
+			final value:Dynamic = result.rows[0][0];
+			return Std.isOfType(value, Int) ? (value : Int) : haxe.Int64.toInt(value);
+		});
 	}
 
 	/** Executes parameterized Cypher and decodes owned result values. */

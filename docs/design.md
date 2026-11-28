@@ -29,6 +29,18 @@ snapshot, and `Knowledge.captureFields` reads only the fields it lists. A
 increasing revisions. `MemoryKnowledgeSink` keeps them in Haxe, and
 `KnowledgeGraph` stores them in KyuGraph. Capture does no graph I/O.
 
+## Tracking
+
+`KnowledgeTracker` sits on a `Knowledge` publisher. `track` is a macro that
+stores two closures for a value: one captures it complete, and one makes its
+tombstone. For each entity, the tracker keeps the data that the sink last
+accepted. A flush captures each tracked value, compares the facts, links and
+bounds with that data, and builds a partial snapshot of what differs. Only an
+accepted batch replaces the kept data, so a failed batch is sent again
+unchanged. Flushes run one after the other. The revision comes from the sink
+through `KnowledgeRevisions` at the first flush, and then increases by one for
+each batch.
+
 ## The native graph
 
 `KnowledgeGraph` owns one `GraphBackend` from the generated binding. Each

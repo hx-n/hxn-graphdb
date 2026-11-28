@@ -158,6 +158,54 @@ the application owns are outside them. Size the application heap for its live
 values and their JSON encoding. An Emscripten application can enable
 `HXCPP_LINK_MEMORY_GROWTH` in its Haxe configuration.
 
+## Tracking changes
+
+`KnowledgeTracker` publishes the changes of tracked values, so the application
+does not capture, number or batch them itself:
+
+```haxe
+final tracker = new hxn.graphdb.KnowledgeTracker("campaign/one", "game", graph, 0.5);
+tracker.track(GameAssets.Ruin);
+tracker.track(world);
+tracker.track(npc);
+npc.goal = "Study the seal"; // the next flush publishes this change
+tracker.untrack(npc); // the next flush publishes a tombstone
+```
+
+`tracker.track(value)` is a macro, as `Knowledge.capture` is. Each
+`flush()` captures every tracked value and compares it with what the sink last
+accepted for that entity. A new entity goes out as a complete snapshot. A
+changed entity goes out as a partial snapshot of the facts and relations that
+differ. A changed position goes out with the relation that names its world.
+If the asset provenance or the schema changes, the snapshot is complete. An
+untracked entity goes out as a tombstone, once. If nothing changed, a flush
+publishes nothing.
+
+The comparison works for classes and typedefs, and needs no setters. Each
+flush reads every selected field of every tracked value, so its cost grows
+with the number of tracked values. A field access, such as `GameAssets.Ruin`,
+is read again at each flush, so a reloaded asset and its provenance are seen.
+The identity of a tracked value must not change. To change it, untrack the
+value and track it again.
+
+The tracker numbers its batches. `KnowledgeGraph` and `MemoryKnowledgeSink`
+implement `KnowledgeRevisions`. With such a sink, the first flush continues
+from the last revision that the sink accepted from the source. So the numbering continues after a restart. With another sink, the
+numbering starts at the `revision` argument of the constructor, 0 by default.
+Each batch stays within the limits of 256 snapshots and 1 MiB. If there are
+more changes, the flush sends several batches, each with the next revision.
+
+If the sink rejects a batch, the flush rejects. The next flush sends the same
+batch again, with the same revision, before any newer change. Flushes that
+start while another runs wait for it.
+
+With an interval in seconds, a `haxe.Timer` flushes the tracker by itself.
+The timer keeps the Haxe event loop running until `close()`. An automatic
+flush that fails writes a warning to `hxn.Log` with the target `hxn.graphdb`,
+and the next one sends the batch again. A frame loop that sets
+`hxn.Loop.manual` calls `flush()` itself. `close()` stops the automatic
+flushes.
+
 ## Embedded graph
 
 ### Batches and sinks

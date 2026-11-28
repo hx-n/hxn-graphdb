@@ -1,6 +1,8 @@
 0.1.0: The knowledge graph of hxn-assets 0.2, as its own library. The classes keep their names in the `hxn.graphdb` package: `Knowledge`, `KnowledgeGraph`, `KnowledgeRef`, the snapshots, batches, queries and sinks, and `MemoryKnowledgeSink`.
 
-Install `hxn-graphdb` for an embedded graph database. `Knowledge.capture` reads the fields of a Haxe class or typedef that `@:knowledge` metadata selects, and `KnowledgeGraph` runs Cypher queries with named parameters over KyuGraph. Graphs live in memory, in a native directory, or in checkpoints that hxn-file saves, including to IndexedDB in a web page. The package includes prebuilt bindings, so a Haxe program needs no Rust.
+`KnowledgeTracker` publishes the changes of tracked values by itself. `tracker.track(value)` registers an annotated value. Each flush compares the tracked values with what the sink accepted, and publishes only what changed, with automatic revisions that continue after a restart. With an interval, the tracker flushes on its own.
+
+Install `hxn-graphdb` for an embedded graph database. `Knowledge.capture` reads the fields of a Haxe class or typedef that `@:knowledge` metadata selects, and `KnowledgeGraph` runs Cypher queries with named parameters over KyuGraph. Graphs live in memory, in a native directory, or in checkpoints that hxn-file saves, including to IndexedDB in a web page.
 
 `-D hxn_graphdb_jit=on`, `off` or `auto` selects the query engine. Desktop and Android packages include the JIT engine and the scalar one. iOS and wasm use the scalar engine. Checkpoints load in either engine.
 
