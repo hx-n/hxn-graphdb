@@ -67,4 +67,8 @@ compiler-server reuse, and `--adapter` adds KyuGraph replay. `tests/ci/run.py`
 runs the binding on each runtime, and `tests/release/run.py` checks the
 installed ZIP with Rust disabled. Use this repository's git-bug tracker.
 
+When you distribute binaries, retain the applicable
+[dependency licenses and notices](https://github.com/hx-n/hxn-graphdb/blob/main/packages/hxn-graphdb/third-party/NOTICES.md).
+Release packages include `third-party/`.
+
 Diagnostics use core `hxn.Log` with the target `hxn.graphdb`.
