@@ -521,8 +521,8 @@ checksum = "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
 
 [[package]]
 name = "hxn"
-version = "0.3.13"
-source = "git+https://github.com/hx-n/hxn.git?tag=v0.3.13#cd9bd8335e194139b53cbc09efd44fc8da893b37"
+version = "0.3.14"
+source = "git+https://github.com/hx-n/hxn.git?tag=v0.3.14#7ed99e6370fa2268ec36d5d406ad87a98543395e"
 dependencies = [
  "hxn-abi",
  "hxn-macros",
@@ -530,13 +530,13 @@ dependencies = [
 
 [[package]]
 name = "hxn-abi"
-version = "0.3.13"
-source = "git+https://github.com/hx-n/hxn.git?tag=v0.3.13#cd9bd8335e194139b53cbc09efd44fc8da893b37"
+version = "0.3.14"
+source = "git+https://github.com/hx-n/hxn.git?tag=v0.3.14#7ed99e6370fa2268ec36d5d406ad87a98543395e"
 
 [[package]]
 name = "hxn-future"
-version = "0.3.13"
-source = "git+https://github.com/hx-n/hxn.git?tag=v0.3.13#cd9bd8335e194139b53cbc09efd44fc8da893b37"
+version = "0.3.14"
+source = "git+https://github.com/hx-n/hxn.git?tag=v0.3.14#7ed99e6370fa2268ec36d5d406ad87a98543395e"
 dependencies = [
  "hxn-abi",
  "krio-core",
@@ -576,8 +576,8 @@ dependencies = [
 
 [[package]]
 name = "hxn-macros"
-version = "0.3.13"
-source = "git+https://github.com/hx-n/hxn.git?tag=v0.3.13#cd9bd8335e194139b53cbc09efd44fc8da893b37"
+version = "0.3.14"
+source = "git+https://github.com/hx-n/hxn.git?tag=v0.3.14#7ed99e6370fa2268ec36d5d406ad87a98543395e"
 
 [[package]]
 name = "indexmap"

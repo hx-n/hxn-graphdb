@@ -10,8 +10,8 @@
   "releasenote": "The knowledge graph of hxn-assets 0.2, as its own library: typed knowledge capture, tracking of @:tracked values, Cypher queries over KyuGraph, and checkpoints saved with hxn-file. Scalar and JIT query engines.",
   "classPath": "src",
   "dependencies": {
-    "hxn": "0.3.13",
-    "hxn-file": "0.3.0"
+    "hxn": "0.3.14",
+    "hxn-file": "0.3.1"
   },
   "tags": [
     "hxcpp",

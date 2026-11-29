@@ -11,7 +11,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
 DIST = ROOT / "target/release-dist"
-HXN = "0.3.13"
+HXN = "0.3.14"
 TARGETS = {
     "x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu",
     "aarch64-apple-darwin", "x86_64-apple-darwin", "x86_64-pc-windows-msvc",
