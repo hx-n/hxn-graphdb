@@ -10,7 +10,7 @@ runs:
     - uses: actions/checkout@v4
       with:
         repository: hx-n/hxn
-        ref: v0.3.16
+        ref: v0.3.17
         path: tests/.tools/hxn
     - uses: dtolnay/rust-toolchain@master
       with:
@@ -39,10 +39,10 @@ runs:
         python-version: '3.12'
     - shell: bash
       run: |
-        haxelib install hxn 0.3.16 --always --quiet
+        haxelib install hxn 0.3.17 --always --quiet
         haxelib install format 3.8.0 --always --quiet
         # The knowledge example captures typed assets that hxn-assets loads.
-        haxelib install hxn-assets 0.3.1 --always --quiet
+        haxelib install hxn-assets 0.3.2 --always --quiet
     - if: inputs.runtime != 'checks'
       shell: bash
       run: |
@@ -80,7 +80,7 @@ runs:
           Windows) archive=ash-windows-x86_64.tar.gz ;;
         esac
         mkdir -p "$RUNNER_TEMP/ash"
-        (cd "$RUNNER_TEMP/ash" && curl -fsSL "https://github.com/rayzor-blade/ash/releases/download/v0.1.25/$archive" | tar -xz)
+        (cd "$RUNNER_TEMP/ash" && curl -fsSL "https://github.com/rayzor-blade/ash/releases/download/v0.1.26/$archive" | tar -xz)
         if [ "$RUNNER_OS" = Windows ]; then
           cygpath -w "$RUNNER_TEMP/ash" >> "$GITHUB_PATH"
         else
