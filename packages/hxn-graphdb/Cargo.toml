@@ -18,7 +18,7 @@ haxelib = "hxn-graphdb"
 contributors = ["darmie"]
 releasenote = "The knowledge graph of hxn-assets 0.2, as its own library: typed knowledge capture, tracking of @:tracked values, Cypher queries over KyuGraph, and checkpoints saved with hxn-file. Scalar and JIT query engines."
 haxe = "../../tests/knowledge-native"
-haxe-flags = ["-lib", "hxn:0.3.15", "-cp", "../../examples/knowledge", "-lib", "hxn-file", "-lib", "hxn-assets", "-D", "hxn_assets_dir=../../examples/knowledge/assets", "-cp", "src", "--macro", "hxn.graphdb.macros.Tracking.register()"]
+haxe-flags = ["-lib", "hxn:0.3.16", "-cp", "../../examples/knowledge", "-lib", "hxn-file", "-lib", "hxn-assets", "-D", "hxn_assets_dir=../../examples/knowledge/assets", "-cp", "src", "--macro", "hxn.graphdb.macros.Tracking.register()"]
 
 [dependencies]
 hxn.workspace = true
