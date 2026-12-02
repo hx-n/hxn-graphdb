@@ -51,7 +51,7 @@ def main():
             assert archive.testzip() is None
             meta = json.loads(archive.read("haxelib.json"))
             assert meta["name"] == name and meta["version"] == version
-            assert meta["dependencies"]["hxn"] == core
+            assert meta["dependencies"]["hxn"] == "" and meta["hxn"]["version"] == core
             assert meta == json.loads(tagged("packages/hxn-graphdb/haxelib.json"))
             for required in ("LICENSE", "README.md", "extraParams.hxml", "third-party/NOTICES.md", f"skills/{name}/SKILL.md"):
                 assert required in archive.namelist()
