@@ -5,7 +5,7 @@
 [![Browser](https://github.com/hx-n/hxn-graphdb/actions/workflows/browser.yml/badge.svg)](https://github.com/hx-n/hxn-graphdb/actions/workflows/browser.yml)
 
 ```text
-haxelib install hxn-graphdb 0.1.0
+haxelib install hxn-graphdb 0.1.1
 ```
 
 hxn-graphdb is an embedded graph database for Haxe, built on KyuGraph. It runs

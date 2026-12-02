@@ -11,7 +11,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
 DIST = ROOT / "target/release-dist"
-HXN = "0.3.17"
+HXN = "0.3.18"
 TARGETS = {
     "x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu",
     "aarch64-apple-darwin", "x86_64-apple-darwin", "x86_64-pc-windows-msvc",
@@ -43,7 +43,7 @@ def main():
     args = parser.parse_args()
     version = tomllib.loads((ROOT / "Cargo.toml").read_text())["workspace"]["package"]["version"]
     meta = json.loads((ROOT / "packages/hxn-graphdb/haxelib.json").read_text())
-    assert meta["version"] == version and meta["dependencies"]["hxn"] == HXN
+    assert meta["version"] == version and meta["dependencies"] == {"hxn": "", "hxn-file": ""} and meta["hxn"]["version"] == HXN
     ref = os.environ.get("GITHUB_REF", "")
     if ref.startswith("refs/tags/"):
         assert ref == "refs/tags/v" + version, "tag and package versions differ"

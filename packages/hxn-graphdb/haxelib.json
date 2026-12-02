@@ -1,17 +1,18 @@
 {
   "name": "hxn-graphdb",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "Apache",
   "url": "https://github.com/hx-n/hxn-graphdb",
   "description": "An embedded graph database for Haxe, on KyuGraph",
   "contributors": [
     "darmie"
   ],
-  "releasenote": "The knowledge graph of hxn-assets 0.2, as its own library: typed knowledge capture, tracking of @:tracked values, Cypher queries over KyuGraph, and checkpoints saved with hxn-file. Scalar and JIT query engines.",
+  "releasenote": "Depends on hxn and hxn-file with no version, so haxelib takes a dev link or the installed version of each, and lists the hxn that built it, 0.3.18, which hxn.Bind.lib compares with the hxn in use. Needs hxn 0.3.18 and hxn-file 0.3.3.",
   "classPath": "src",
+  "hxn": { "version": "0.3.18" },
   "dependencies": {
-    "hxn": "0.3.17",
-    "hxn-file": "0.3.2"
+    "hxn": "",
+    "hxn-file": ""
   },
   "tags": [
     "hxcpp",

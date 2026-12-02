@@ -521,8 +521,8 @@ checksum = "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
 
 [[package]]
 name = "hxn"
-version = "0.3.17"
-source = "git+https://github.com/hx-n/hxn.git?tag=v0.3.17#2c9729f6b28122da5bb841f5a2809ec817827ab4"
+version = "0.3.18"
+source = "git+https://github.com/hx-n/hxn.git?tag=v0.3.18#a4e6b8d168e0068bfde42d4d3ea812bf58411256"
 dependencies = [
  "hxn-abi",
  "hxn-macros",
@@ -530,13 +530,13 @@ dependencies = [
 
 [[package]]
 name = "hxn-abi"
-version = "0.3.17"
-source = "git+https://github.com/hx-n/hxn.git?tag=v0.3.17#2c9729f6b28122da5bb841f5a2809ec817827ab4"
+version = "0.3.18"
+source = "git+https://github.com/hx-n/hxn.git?tag=v0.3.18#a4e6b8d168e0068bfde42d4d3ea812bf58411256"
 
 [[package]]
 name = "hxn-future"
-version = "0.3.17"
-source = "git+https://github.com/hx-n/hxn.git?tag=v0.3.17#2c9729f6b28122da5bb841f5a2809ec817827ab4"
+version = "0.3.18"
+source = "git+https://github.com/hx-n/hxn.git?tag=v0.3.18#a4e6b8d168e0068bfde42d4d3ea812bf58411256"
 dependencies = [
  "hxn-abi",
  "krio-core",
@@ -546,7 +546,7 @@ dependencies = [
 
 [[package]]
 name = "hxn-graphdb"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "hxn",
  "hxn-future",
@@ -556,7 +556,7 @@ dependencies = [
 
 [[package]]
 name = "hxn-graphdb-jit-build"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "hxn",
  "hxn-future",
@@ -566,7 +566,7 @@ dependencies = [
 
 [[package]]
 name = "hxn-graphdb-kyugraph"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "kyu-graph",
  "serde",
@@ -576,8 +576,8 @@ dependencies = [
 
 [[package]]
 name = "hxn-macros"
-version = "0.3.17"
-source = "git+https://github.com/hx-n/hxn.git?tag=v0.3.17#2c9729f6b28122da5bb841f5a2809ec817827ab4"
+version = "0.3.18"
+source = "git+https://github.com/hx-n/hxn.git?tag=v0.3.18#a4e6b8d168e0068bfde42d4d3ea812bf58411256"
 
 [[package]]
 name = "indexmap"
